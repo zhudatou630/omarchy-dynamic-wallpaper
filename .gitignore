@@ -1,0 +1,12 @@
+/archive/
+/previews/
+/frames/
+/Liftoff-Dynamic.webp
+/liftoff-5k.tar.zst
+/sources/
+.env
+.env.*
+*.orig
+*.rej
+__pycache__/
+.venv/
