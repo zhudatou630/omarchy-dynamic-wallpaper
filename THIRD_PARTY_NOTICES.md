@@ -1,6 +1,6 @@
 # Third-party notices
 
-The patch includes context from [Omarchy 4.6.1](https://github.com/omacom/omarchy/blob/v4.6.1/shell/plugins/background/Background.qml). The Liftoff release pack includes Starbase and Liftoff from [omarchy-themes-backgrounds](https://github.com/omacom/omarchy-themes-backgrounds), plus six time-of-day variations reconstructed from those images and AI-generated lighting references. The cover and previews also use this artwork. The following MIT notice applies to the upstream materials, not to the entire project.
+The patch includes context from [Omarchy 4.6.1](https://github.com/omacom/omarchy/blob/v4.6.1/shell/plugins/background/Background.qml). The Liftoff release pack includes Starbase and Liftoff from [omarchy-themes-backgrounds](https://github.com/omacom/omarchy-themes-backgrounds), plus six time-of-day variations relit from those images. Blue Hour also uses the v0.1.0 Twilight frame, originally created with an AI-generated lighting reference, as a colour and lighting guide. The cover and previews also use this artwork. The following MIT notice applies to the upstream materials, not to the entire project.
 
 Copyright (c) David Heinemeier Hansson
 

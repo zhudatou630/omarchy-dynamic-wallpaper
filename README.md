@@ -2,11 +2,23 @@
 
 Liftoff follows a single rocket launch from dawn to midnight. The wallpaper changes with your local clock, not a looping video.
 
-![Liftoff at eight times of day, from dawn to midnight](https://github.com/zhudatou630/omarchy-dynamic-wallpaper/releases/download/v0.1.0/liftoff.jpg)
+![Liftoff at eight times of day, from dawn to midnight](https://github.com/zhudatou630/omarchy-dynamic-wallpaper/releases/download/v0.2.0/liftoff.jpg)
 
-[30-second preview](https://github.com/zhudatou630/omarchy-dynamic-wallpaper/releases/download/v0.1.0/liftoff-preview.mp4) · [5K wallpaper pack (83.5 MiB)](https://github.com/zhudatou630/omarchy-dynamic-wallpaper/releases/download/v0.1.0/liftoff-5k.tar.zst) · [Release notes](https://github.com/zhudatou630/omarchy-dynamic-wallpaper/releases/tag/v0.1.0)
+[30-second preview](https://github.com/zhudatou630/omarchy-dynamic-wallpaper/releases/download/v0.2.0/liftoff-preview.mp4) · [5K wallpaper pack (87.1 MiB)](https://github.com/zhudatou630/omarchy-dynamic-wallpaper/releases/download/v0.2.0/liftoff-5k.tar.zst) · [Release notes](https://github.com/zhudatou630/omarchy-dynamic-wallpaper/releases/tag/v0.2.0)
 
 This unofficial Omarchy extension uses Qt Quick to blend two images on the GPU. It updates the blend every 30 seconds. Selecting another wallpaper unloads the component. No separate daemon or Python runtime is needed on the desktop.
+
+## Update from v0.1.0
+
+For an unmodified v0.1.0 install, run this in Bash. No plugin patch or cover change is needed. The updater verifies the download, swaps all eight frames together (GNU mv with `--exchange`), and keeps your previous frames under `archive/`. It does not restart the shell or change your wallpaper selection.
+
+```bash
+cd -P "$HOME/.local/share/omarchy-dynamic-wallpaper/frames/.." &&
+  git fetch origin tag v0.2.0 && git switch --detach v0.2.0 &&
+  bash tools/update.sh
+```
+
+If Liftoff is already on screen, switch away and back to reload both textures. To roll back, run the swap command printed by the updater and reselect Liftoff.
 
 ## Install Liftoff
 
@@ -15,10 +27,10 @@ This unofficial Omarchy extension uses Qt Quick to blend two images on the GPU. 
 Use Bash and stop if any step fails. Download the eight 5120 × 2880 frames, a static cover and credits from the release:
 
 ```bash
-git clone --branch v0.1.0 https://github.com/zhudatou630/omarchy-dynamic-wallpaper.git
+git clone --branch v0.2.0 https://github.com/zhudatou630/omarchy-dynamic-wallpaper.git
 cd omarchy-dynamic-wallpaper
-curl -fL -o liftoff-5k.tar.zst https://github.com/zhudatou630/omarchy-dynamic-wallpaper/releases/download/v0.1.0/liftoff-5k.tar.zst
-echo '6acec3647a1b66d426beac891e76862412f1948741e8c31d29fb7f9e8dfb5d6d  liftoff-5k.tar.zst' | sha256sum -c - &&
+curl -fL -o liftoff-5k.tar.zst https://github.com/zhudatou630/omarchy-dynamic-wallpaper/releases/download/v0.2.0/liftoff-5k.tar.zst
+echo 'c34959811bbe0a2b56207f33c443ee74824fc54091fa9d0568415e8f8c37dbda  liftoff-5k.tar.zst' | sha256sum -c - &&
   tar --zstd -xf liftoff-5k.tar.zst --strip-components=1 liftoff/frames liftoff/Liftoff-Dynamic.webp
 ```
 
@@ -82,11 +94,31 @@ QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software /usr/lib/qt6/bin/qmltestrunn
 /usr/lib/qt6/bin/qsb --glsl '100 es,120,150' -o qml/light.frag.qsb qml/light.frag
 ```
 
-The optional Python tools are specific to the original 5K Liftoff workflow. `tools/rebuild.py` needs both original 5120 × 2880 WebP files in `frames/` and a matching reference in `sources/<scene>.png`. It overwrites the corresponding rebuilt frame. `tools/daylight.py` renders a still, or a 30-second FFmpeg preview when no time is supplied. The preview smooths lighting separately and is not pixel-identical to the shader.
+The optional Python tools are specific to the original 5K Liftoff workflow. `tools/rebuild.py` needs both original 5120 × 2880 WebP files in `frames/` and a matching reference in `sources/<scene>.png`. It overwrites the corresponding rebuilt frame. `tools/daylight.py` renders a still, or a 30-second FFmpeg preview when no time is supplied. The preview uses the same logarithmic blend as the shader, with the video frames resized before blending.
 
 ```sh
 uv run --no-project --with-requirements requirements.txt python tools/rebuild.py Morning
 uv run --no-project --with-requirements requirements.txt python tools/daylight.py 08:15
+```
+
+The CPU-only studies write to `previews/` without replacing the active frame. V1 uses only the sunset original. V2 also uses the daylight original and saves a 16-bit master alongside the 8-bit 5K image and thumbnail. Append `--style NAME` to the V2 command for a separately named study:
+
+| Frame | Style | Output or lighting |
+| --- | --- | --- |
+| Dawn | `dawn` | `Dawn-Apricot-01` — cool shadows and soft apricot light over the water |
+| Morning | `morning` | `Morning-Skylight-01` — soft white clouds and blue reflections |
+| Golden Hour | `golden-hour` | `Golden-Hour-Amber-01` — amber side light and warm tidal pools |
+| Twilight | `blue-hour-03` | `Twilight-BlueHour-03` — corrected sky lighting around the rocket |
+| Twilight alternatives | `blue-hour`, `twilight` | `Twilight-BlueHour-02`, `Twilight-Coral-01` |
+| Nightfall | `moonlit`, `slate`, `iris` | Moonlit clouds and warm reflections, blue-grey and gold, indigo and coral |
+| Midnight | `pearl`, `midnight` | `Midnight-Pearl-02` (softer moonlight and warmer reflections), `Midnight-Silver-01` |
+
+For either Blue Hour study, pass the **v0.1.0** frames directory as the input (e.g. `archive/before-v0.2.0.XXXXXXXX/frames` after an upgrade). The v0.2.0 `Twilight-rebuilt.png` is the output, not the original lighting reference.
+
+```sh
+frames=~/.local/share/omarchy-dynamic-wallpaper/frames
+uv run --no-project --with-requirements requirements.txt python tools/nightfall.py "$frames"
+uv run --no-project --with-requirements requirements.txt python tools/nightfall_v2.py "$frames"
 ```
 
 See [third-party notices](THIRD_PARTY_NOTICES.md) for upstream credits and terms.

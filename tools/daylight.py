@@ -41,31 +41,16 @@ def plate(name):
         raise ValueError(f'Expected 5K image: {path}')
     return cv.resize(img,size,interpolation=cv.INTER_AREA).astype('f')
 
-# Keep the master geometry. A black pedestal limits amplification in deep shadows.
-master = plate('Morning')
-log_master = cv.log(master+18.)
-sigma = 5*size[0]/5120
-
-def smooth(field):
-    return cv.GaussianBlur(field,(0,0),sigma)
-
 @lru_cache(maxsize=2)
 def lighting(name):
-    if name == 'Morning':
-        return np.zeros_like(master)
-    ref = plate(name)
-    gain = cv.log(ref+18.)-log_master
-    # Retain more local lighting on the six already registered plates.
-    if name in originals:
-        return smooth(gain)
-    return cv.addWeighted(smooth(gain),.65,gain,.35,0)
+    return cv.log(plate(name)+18.)
 
 def render(minute):
     a,b,t = interval(minute)
     field = lighting(a)
     if t:
         field = cv.addWeighted(field,1-t,lighting(b),t,0)
-    pixels = cv.exp(cv.add(log_master,field))
+    pixels = cv.exp(field)
     return cv.addWeighted(pixels,1,pixels,0,-18,dtype=cv.CV_8U)
 
 if time:
