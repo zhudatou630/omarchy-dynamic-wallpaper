@@ -8,8 +8,8 @@ Item {
     readonly property bool ready: !failed && (a.status === Image.Ready || b.status === Image.Ready)
     property real minute: 0
     property bool automatic: true
-    readonly property var times: [360,420,570,720,870,1020,1170,1320,1440]
-    readonly property var files: ["Midnight-rebuilt.png", "Dawn-rebuilt.png", "Morning-rebuilt.png",
+    property var times: [360,420,570,720,870,1020,1170,1320,1440]
+    property var files: ["Midnight-rebuilt.png", "Dawn-rebuilt.png", "Morning-rebuilt.png",
         "starship--1-starbase.webp", "Golden-Hour-rebuilt.png", "tokyo-night--0-liftoff.webp",
         "Twilight-rebuilt.png", "Nightfall-rebuilt.png"]
     function tick() {
@@ -41,6 +41,11 @@ Item {
     }
     Frame { id: a; slot: (root.index + (root.reverse ? 1 : 0)) % root.files.length }
     Frame { id: b; slot: root.index + (root.reverse ? 0 : 1) }
+    // City.qml draws these two plates with its own shader.
+    readonly property alias first: effect.first
+    readonly property alias second: effect.second
+    readonly property alias progress: effect.progress
+    readonly property alias crop: effect.crop
     ShaderEffect {
         id: effect
         anchors.fill: parent

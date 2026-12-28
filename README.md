@@ -54,7 +54,7 @@ Keep this folder in place: the plugin reads the images through a symlink.
 
    ```sh
    plugin="$HOME/.config/omarchy/plugins/$USER.background"
-   cp qml/Daylight.qml qml/light.frag.qsb "$plugin/" &&
+   cp qml/{Daylight,City}.qml qml/{light,city}.frag.qsb "$plugin/" &&
      patch --fuzz=0 "$plugin/Background.qml" < Background.patch &&
      omarchy plugin validate "$plugin" && omarchy restart shell
    ```
@@ -69,9 +69,22 @@ Keep this folder in place: the plugin reads the images through a symlink.
 
 **Rollback:** select a normal wallpaper, then run `omarchy plugin disable "$USER.background"` to restore the stock service. Clones do not automatically inherit upstream changes. Recheck the patch after Omarchy upgrades; do not apply it twice to the same file.
 
+## City Window
+
+A second wallpaper, recoloured from Nord's City View. A girl reads by a south-facing window while the sun crosses it: its glow moves along the horizon, and the shadows of the window, the girl and her cat turn across the floor. Lamps and a reading light take over at night. The shadows are computed live, every 30 seconds, from one sun position. Sunrise (06:24) and sunset (17:45) are fixed.
+
+The images are built locally from the stock wallpaper (about 6 MiB). It needs the files and patch from this revision, installed as in step 3; an older clone of the plugin must be patched again from the stock `Background.qml`. Then, in the clone of this repository:
+
+```bash
+uv run --no-project --with-requirements requirements.txt python tools/city.py
+ln -sT "$PWD/city" "$HOME/.local/share/omarchy-dynamic-wallpaper/city"
+```
+
+Add a cover named `City-Window-Dynamic.webp` to your theme's backgrounds, as in step 4; any still will do, since it is only the thumbnail and the fallback.
+
 ## Frames
 
-For a custom set, use aligned 16:9 images and keep the following filenames in `frames/`.
+For a custom Liftoff set, use aligned 16:9 images and keep the following filenames in `frames/`.
 
 | Local time | Image |
 | --- | --- |
@@ -90,8 +103,11 @@ For a custom set, use aligned 16:9 images and keep the following filenames in `f
 # Clock tests: no display, GPU or artwork required
 QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software /usr/lib/qt6/bin/qmltestrunner -input qml/tst_daylight.qml
 
-# Rebuild after editing the shader (Qt Shader Tools)
+QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software /usr/lib/qt6/bin/qmltestrunner -input qml/tst_city.qml
+
+# Rebuild after editing a shader (Qt Shader Tools)
 /usr/lib/qt6/bin/qsb --glsl '100 es,120,150' -o qml/light.frag.qsb qml/light.frag
+/usr/lib/qt6/bin/qsb --glsl '100 es,120,150' -o qml/city.frag.qsb qml/city.frag
 ```
 
 The optional Python tools are specific to the original 5K Liftoff workflow. `tools/rebuild.py` needs both original 5120 × 2880 WebP files in `frames/` and a matching reference in `sources/<scene>.png`. It overwrites the corresponding rebuilt frame. `tools/daylight.py` renders a still, or a 30-second FFmpeg preview when no time is supplied. The preview uses the same logarithmic blend as the shader, with the video frames resized before blending.

@@ -1,7 +1,9 @@
 /archive/
 /previews/
 /frames/
+/city/
 /Liftoff-Dynamic.webp
+/City-Window-Dynamic.webp
 /liftoff-5k.tar.zst
 /sources/
 .env
