@@ -3,9 +3,14 @@
 /frames/
 /city/
 /road/
+/jade/
+/jade-ai/
+/.pi/
+/glowing-city-4k.tar.zst
 /Liftoff-Dynamic.webp
 /City-Window-Dynamic.webp
 /Winding-Road-Dynamic.webp
+/Glowing-City-Dynamic.webp
 /liftoff-5k.tar.zst
 /sources/
 .env

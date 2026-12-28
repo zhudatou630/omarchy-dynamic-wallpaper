@@ -1,30 +1,36 @@
 # Omarchy Dynamic Wallpaper
 
-Three wallpapers for Omarchy that follow your local clock from dawn to midnight. They are not looping videos.
+Four wallpapers for Omarchy that follow your local clock from dawn to midnight. They are not looping videos.
 
 | Wallpaper | What changes | Images |
 | --- | --- | --- |
+| **Glowing City** | A hillside neighbourhood in summer, from morning mist to jade city lights | 4K, 9.6 MiB download |
 | **Liftoff** | One rocket launch in eight kinds of light | 5K, 87 MiB download |
 | **City Window** | Sunlight and shadows turn across the room; the city lights up at night | 4K, 6 MiB, built locally |
 | **Winding Road** | Misty dawn, green noon, magenta sunset, light trails after dark | 5K, 60 MiB, built locally |
 
-| Liftoff | City Window | Winding Road |
-| --- | --- | --- |
-| [![Liftoff at eight times of day](https://github.com/zhudatou630/omarchy-dynamic-wallpaper/releases/download/v0.2.0/liftoff.jpg)](https://github.com/zhudatou630/omarchy-dynamic-wallpaper/releases/download/v0.2.0/liftoff.jpg) | [![City Window at eight times of day](https://github.com/zhudatou630/omarchy-dynamic-wallpaper/releases/download/v0.3.0/city-window.jpg)](https://github.com/zhudatou630/omarchy-dynamic-wallpaper/releases/download/v0.3.0/city-window.jpg) | [![Winding Road at eight times of day](https://github.com/zhudatou630/omarchy-dynamic-wallpaper/releases/download/v0.3.0/winding-road.jpg)](https://github.com/zhudatou630/omarchy-dynamic-wallpaper/releases/download/v0.3.0/winding-road.jpg) |
-| [30-second preview](https://github.com/zhudatou630/omarchy-dynamic-wallpaper/releases/download/v0.2.0/liftoff-preview.mp4) | [24-second preview](https://github.com/zhudatou630/omarchy-dynamic-wallpaper/releases/download/v0.3.0/city-window-preview.mp4) | [24-second preview](https://github.com/zhudatou630/omarchy-dynamic-wallpaper/releases/download/v0.3.0/winding-road-preview.mp4) |
+| Glowing City | City Window |
+| --- | --- |
+| [![Glowing City at eight times of day](https://github.com/zhudatou630/omarchy-dynamic-wallpaper/releases/download/v0.4.0/glowing-city.jpg)](https://github.com/zhudatou630/omarchy-dynamic-wallpaper/releases/download/v0.4.0/glowing-city.jpg) | [![City Window at eight times of day](https://github.com/zhudatou630/omarchy-dynamic-wallpaper/releases/download/v0.4.0/city-window.jpg)](https://github.com/zhudatou630/omarchy-dynamic-wallpaper/releases/download/v0.4.0/city-window.jpg) |
+| [32-second preview](https://github.com/zhudatou630/omarchy-dynamic-wallpaper/releases/download/v0.4.0/glowing-city-preview.mp4) | [24-second preview](https://github.com/zhudatou630/omarchy-dynamic-wallpaper/releases/download/v0.4.0/city-window-preview.mp4) |
+
+| Liftoff | Winding Road |
+| --- | --- |
+| [![Liftoff at eight times of day](https://github.com/zhudatou630/omarchy-dynamic-wallpaper/releases/download/v0.2.0/liftoff.jpg)](https://github.com/zhudatou630/omarchy-dynamic-wallpaper/releases/download/v0.2.0/liftoff.jpg) | [![Winding Road at eight times of day](https://github.com/zhudatou630/omarchy-dynamic-wallpaper/releases/download/v0.3.0/winding-road.jpg)](https://github.com/zhudatou630/omarchy-dynamic-wallpaper/releases/download/v0.3.0/winding-road.jpg) |
+| [30-second preview](https://github.com/zhudatou630/omarchy-dynamic-wallpaper/releases/download/v0.2.0/liftoff-preview.mp4) | [24-second preview](https://github.com/zhudatou630/omarchy-dynamic-wallpaper/releases/download/v0.3.0/winding-road-preview.mp4) |
 
 This unofficial extension uses Qt Quick to blend two images on the GPU, and updates the blend every 30 seconds. Selecting another wallpaper unloads the component. There is no separate daemon, and Python is only needed to build images.
 
 ## Install
 
-**Experimental.** Tested on Omarchy 4.6.3 with GPU-backed Qt Quick. Requires Git and patch; Liftoff also needs curl, GNU tar and zstd, and the other two need [uv](https://docs.astral.sh/uv/). The patch changes a user-owned clone of the background plugin, not the system files. If you already have a custom background plugin, review the patch manually instead.
+**Experimental.** Tested on Omarchy 4.6.3 with GPU-backed Qt Quick. Requires Git and patch; Glowing City and Liftoff also need curl, GNU tar and zstd. City Window and Winding Road need [uv](https://docs.astral.sh/uv/). The patch changes a user-owned clone of the background plugin, not the system files. If you already have a custom background plugin, review the patch manually instead.
 
 Use Bash and stop if any step fails. Keep the cloned folder in place: the plugin reads the images through symlinks.
 
 1. Get the code and check compatibility **before** cloning the plugin. Stop if the patch fails.
 
    ```bash
-   git clone --branch v0.3.0 https://github.com/zhudatou630/omarchy-dynamic-wallpaper.git
+   git clone --branch v0.4.0 https://github.com/zhudatou630/omarchy-dynamic-wallpaper.git
    cd omarchy-dynamic-wallpaper
    patch --dry-run --fuzz=0 -o /dev/null /usr/share/omarchy/shell/plugins/background/Background.qml < Background.patch
    ```
@@ -36,6 +42,15 @@ Use Bash and stop if any step fails. Keep the cloned folder in place: the plugin
    theme=$(<"$HOME/.local/state/omarchy/current/theme.name")
    covers="$HOME/.config/omarchy/backgrounds/$theme"
    mkdir -p "$data" "$covers"
+   ```
+
+   Glowing City (ready to use, no source image or AI tools required):
+
+   ```bash
+   curl -fLO https://github.com/zhudatou630/omarchy-dynamic-wallpaper/releases/download/v0.4.0/glowing-city-4k.tar.zst &&
+     echo 'bd68ded0d44715e612c44fd7e804efc1b4ab7f4ca785259ca703a9bad63f8437  glowing-city-4k.tar.zst' | sha256sum -c - &&
+     tar --zstd --keep-old-files -xf glowing-city-4k.tar.zst jade &&
+     ln -sT "$PWD/jade" "$data/jade" && cp -n jade/Sunset.webp "$covers/Glowing-City-Dynamic.webp"
    ```
 
    Liftoff:
@@ -71,13 +86,17 @@ Use Bash and stop if any step fails. Keep the cloned folder in place: the plugin
      omarchy plugin validate "$plugin" && omarchy restart shell
    ```
 
-4. Pick **Liftoff Dynamic**, **City Window Dynamic** or **Winding Road Dynamic** in the wallpaper picker. The plugin recognises a cover by the end of its file name. You can put a prefix in front to change the order, such as `1-Liftoff-Dynamic.webp`, but keep the rest. The cover is also the fallback if an image fails to load.
+4. Pick **Glowing City Dynamic**, **Liftoff Dynamic**, **City Window Dynamic** or **Winding Road Dynamic** in the wallpaper picker. The plugin recognises a cover by the end of its file name. You can put a prefix in front to change the order, such as `1-Liftoff-Dynamic.webp`, but keep the rest. The cover is also the fallback if an image fails to load.
 
 **Rollback:** select a normal wallpaper, then run `omarchy plugin disable "$USER.background"` to restore the stock service. Clones do not automatically inherit upstream changes. Recheck the patch after Omarchy upgrades; do not apply it twice to the same file.
 
-## Add the new wallpapers to a Liftoff install
+## Upgrade an existing install
 
-In your existing clone, run `git fetch --tags && git switch --detach v0.3.0`. Follow step 2 for City Window or Winding Road, then replace step 3 with this. It starts again from the stock `Background.qml`, so any other edits to your plugin clone are lost.
+In a clean clone, run `git fetch --tags && git switch --detach v0.4.0`. Repeat the setup at the start of step 2 and follow only the image instructions for wallpapers you are adding. For Glowing City, update the plugin below even if you already have Winding Road.
+
+**City Window from v0.3.0:** the new frames remove the reading light glow. To refresh them, run the City Window build command from step 2 without the `ln` or `cp` commands, in the checkout your `$data/city` link points to. Refresh the picker cover too if you use it (preserve any numeric prefix). Switch away and back to reload. No plugin update is required for this change alone.
+
+To update the plugin, back up your clone first. These commands start from the stock `Background.qml` and overwrite local edits:
 
 ```bash
 plugin="$HOME/.config/omarchy/plugins/$USER.background"
@@ -89,7 +108,9 @@ cp /usr/share/omarchy/shell/plugins/background/Background.qml "$plugin/" &&
 
 If your Liftoff images are still from v0.1.0, run `bash tools/update.sh` too. It verifies the download, swaps all eight frames together, keeps the old ones under `archive/`, and prints the command to undo it. Switch away from Liftoff and back to reload.
 
-## The new wallpapers
+## How the wallpapers work
+
+**Glowing City** uses one AI-assisted repaint of Osaka Jade’s original night scene. All eight 3840 × 2160 images share the same upscaled painting. Masks change the sky, distant haze, buildings and individual windows without moving the outlines. Nightfall brings back the jade glow. The desktop uses Winding Road’s clock and shader; the 32-second video is an offline crossfade for preview only.
 
 **City Window** is recoloured from Nord's City View. The window faces south: the sun rises on the left, passes above the frame and sets on the right. One sun position drives the glow on the horizon and the shadows of the window, the girl and her cat, computed live by a dedicated shader. Sunrise (06:24) and sunset (17:45) are fixed.
 
