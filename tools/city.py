@@ -18,21 +18,21 @@ NORD = ['2E3440', '3B4252', '434C5E', '4C566A', '5E81AC', '81A1C1', '88C0D0', '8
 SKY, SOLID = [0, 4, 5, 6, 8, 10], [0, 3, 4, 6, 8, 10]
 PLATES = {
     'Dawn': dict(sky='2b3654 33486f 62708f a98f9c efab90 ffd2a6', town='1d2740 303a56 4e5674 7d728a c0909a dba292',
-                 room='1a1c2a 2c2b3b 6a5c70 b98a86 e8ab95 ffc9a4', lamps=.35, book=.25),
+                 room='1a1c2a 2c2b3b 6a5c70 b98a86 e8ab95 ffc9a4', lamps=.35),
     'Morning': dict(sky='3f6076 3c86b8 78b3d2 b5d8dc eef0e6 fffaf0', town='3a566b 567284 85a5b5 b0c8cd d0dcd6 e8ece2',
-                    room='2c303d 444855 8d9199 cfcdc0 ece6d4 fff8e6', lamps=0, book=0),
+                    room='2c303d 444855 8d9199 cfcdc0 ece6d4 fff8e6', lamps=0),
     'Noon': dict(sky='345264 1f6f9e 4d9dbb a5cdc9 f3e3c4 fff6e0', town='2f4a58 4b6a74 7fa0a5 a9bfb8 d0cdb4 e9dcc0',
-                 room='2b2a33 4a4248 a58a6c e0c394 f2dab0 fff0cf', lamps=0, book=0),
+                 room='2b2a33 4a4248 a58a6c e0c394 f2dab0 fff0cf', lamps=0),
     'Golden-Hour': dict(sky='4a4a50 3f6a8a 8d9a94 cbb48c f7c673 fff0b8', town='3a3436 57494a 8a7468 bd9870 dfb27a f8cd86',
-                        room='261f26 46343a 99683f e0a055 f2c078 ffdf9c', lamps=0, book=0),
+                        room='261f26 46343a 99683f e0a055 f2c078 ffdf9c', lamps=0),
     'Sunset': dict(sky='32184c 4a2a78 a23a86 d8558a ff7a5c ffd36e', town='1f1234 361c4c 6a2f72 a84480 d86474 ff9460',
-                   room='170f26 2c1938 6e2f6c c44c78 e87468 ffa268', lamps=.35, book=.25),
+                   room='170f26 2c1938 6e2f6c c44c78 e87468 ffa268', lamps=.35),
     'Twilight': dict(sky='101a40 16245c 33408a 6a5a9c c77490 ff9c74', town='0d1430 18204a 27316a 45468a 74588e a06a90',
-                     room='0d1020 181c36 333d72 5c629c 8a78a0 c08aa0', lamps=.75, book=.75, afterglow=('ff7060', .22)),
+                     room='0d1020 181c36 333d72 5c629c 8a78a0 c08aa0', lamps=.75, afterglow=('ff7060', .22)),
     'Nightfall': dict(sky='0a1430 0e1c46 1b3266 2c4a80 44689a 7fa0c4', town='080e22 101a38 182850 24396a 34507f 486690',
-                      room='090c18 121829 2a3a60 48618c 6e88ae 9db2cf', lamps=1, book=1, afterglow=('6f9bd0', .10)),
+                      room='090c18 121829 2a3a60 48618c 6e88ae 9db2cf', lamps=1, afterglow=('6f9bd0', .10)),
     'Midnight': dict(sky='05070f 0a1130 111b42 182650 1f2e5c 2d3e70', town='060812 0f1528 121b38 1e2b52 24325c 30406c',
-                     room='080910 151a2a 232c48 455678 62749a 8d9cb8', lamps=1, book=.7, afterglow=('6a4a60', .22)),
+                     room='080910 151a2a 232c48 455678 62749a 8d9cb8', lamps=1, afterglow=('6a4a60', .22)),
 }
 
 
@@ -143,9 +143,6 @@ def paint(p):
         w = np.exp(-((x-1500)/520)**2-((y-575)/170)**2)*power*~room
         out = mix(out, rgb(colour)*(.45+.55*tone[..., None]), w*(1-.6*(tone > .75)))
     out = mix(out, heaven[6]*np.ones_like(out), np.exp(-((y-ridge)/60)**2)*town*.35)
-    # Reading light by the book: the warm note that stays when the sun has gone.
-    r = np.hypot((x-742)/1.25, y-800)
-    out += ((np.exp(-(r/60)**2)*.55+np.exp(-(r/190)**2)*.30)*room*p['book'])[..., None]*rgb('ff9d4a')*(.45+1.1*tone[..., None])
     if p['lamps']:
         on = lamp & (order[label] < p['lamps'])
         light = np.where(on[..., None], tints[pick[label]]*(.45+.055*rank)[..., None], 0).astype('f')
