@@ -2,8 +2,10 @@
 /previews/
 /frames/
 /city/
+/road/
 /Liftoff-Dynamic.webp
 /City-Window-Dynamic.webp
+/Winding-Road-Dynamic.webp
 /liftoff-5k.tar.zst
 /sources/
 .env

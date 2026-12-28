@@ -1,90 +1,102 @@
 # Omarchy Dynamic Wallpaper
 
-Liftoff follows a single rocket launch from dawn to midnight. The wallpaper changes with your local clock, not a looping video.
+Three wallpapers for Omarchy that follow your local clock from dawn to midnight. They are not looping videos.
+
+| Wallpaper | What changes | Images |
+| --- | --- | --- |
+| **Liftoff** | One rocket launch in eight kinds of light | 5K, 87 MiB download |
+| **City Window** | Sunlight and shadows turn across the room; the city lights up at night | 4K, 6 MiB, built locally |
+| **Winding Road** | Misty dawn, green noon, magenta sunset, light trails after dark | 5K, 60 MiB, built locally |
 
 ![Liftoff at eight times of day, from dawn to midnight](https://github.com/zhudatou630/omarchy-dynamic-wallpaper/releases/download/v0.2.0/liftoff.jpg)
 
-[30-second preview](https://github.com/zhudatou630/omarchy-dynamic-wallpaper/releases/download/v0.2.0/liftoff-preview.mp4) · [5K wallpaper pack (87.1 MiB)](https://github.com/zhudatou630/omarchy-dynamic-wallpaper/releases/download/v0.2.0/liftoff-5k.tar.zst) · [Release notes](https://github.com/zhudatou630/omarchy-dynamic-wallpaper/releases/tag/v0.2.0)
+[Liftoff 30-second preview](https://github.com/zhudatou630/omarchy-dynamic-wallpaper/releases/download/v0.2.0/liftoff-preview.mp4) · [Liftoff release notes](https://github.com/zhudatou630/omarchy-dynamic-wallpaper/releases/tag/v0.2.0)
 
-This unofficial Omarchy extension uses Qt Quick to blend two images on the GPU. It updates the blend every 30 seconds. Selecting another wallpaper unloads the component. No separate daemon or Python runtime is needed on the desktop.
+This unofficial extension uses Qt Quick to blend two images on the GPU, and updates the blend every 30 seconds. Selecting another wallpaper unloads the component. There is no separate daemon, and Python is only needed to build images.
 
-## Update from v0.1.0
+## Install
 
-For an unmodified v0.1.0 install, run this in Bash. No plugin patch or cover change is needed. The updater verifies the download, swaps all eight frames together (GNU mv with `--exchange`), and keeps your previous frames under `archive/`. It does not restart the shell or change your wallpaper selection.
+**Experimental.** Tested on Omarchy 4.6.3 with GPU-backed Qt Quick. Requires Git and patch; Liftoff also needs curl, GNU tar and zstd, and the other two need [uv](https://docs.astral.sh/uv/). The patch changes a user-owned clone of the background plugin, not the system files. If you already have a custom background plugin, review the patch manually instead.
 
-```bash
-cd -P "$HOME/.local/share/omarchy-dynamic-wallpaper/frames/.." &&
-  git fetch origin tag v0.2.0 && git switch --detach v0.2.0 &&
-  bash tools/update.sh
-```
+Use Bash and stop if any step fails. Keep the cloned folder in place: the plugin reads the images through symlinks.
 
-If Liftoff is already on screen, switch away and back to reload both textures. To roll back, run the swap command printed by the updater and reselect Liftoff.
+1. Get the code and check compatibility **before** cloning the plugin. Stop if the patch fails.
 
-## Install Liftoff
-
-**Experimental.** Targets Omarchy 4.6.1 with GPU-backed Qt Quick. Requires Git, curl, GNU tar, zstd and patch. The patch changes a user-owned clone, not the system files. If you already have a custom background plugin, review the patch manually instead.
-
-Use Bash and stop if any step fails. Download the eight 5120 × 2880 frames, a static cover and credits from the release:
-
-```bash
-git clone --branch v0.2.0 https://github.com/zhudatou630/omarchy-dynamic-wallpaper.git
-cd omarchy-dynamic-wallpaper
-curl -fL -o liftoff-5k.tar.zst https://github.com/zhudatou630/omarchy-dynamic-wallpaper/releases/download/v0.2.0/liftoff-5k.tar.zst
-echo 'c34959811bbe0a2b56207f33c443ee74824fc54091fa9d0568415e8f8c37dbda  liftoff-5k.tar.zst' | sha256sum -c - &&
-  tar --zstd -xf liftoff-5k.tar.zst --strip-components=1 liftoff/frames liftoff/Liftoff-Dynamic.webp
-```
-
-Keep this folder in place: the plugin reads the images through a symlink.
-
-1. Check compatibility **before** cloning. Stop if the patch fails. The clone command immediately switches the running background service.
-
-   ```sh
-   patch --dry-run --fuzz=0 /usr/share/omarchy/shell/plugins/background/Background.qml < Background.patch
+   ```bash
+   git clone https://github.com/zhudatou630/omarchy-dynamic-wallpaper.git
+   cd omarchy-dynamic-wallpaper
+   patch --dry-run --fuzz=0 -o /dev/null /usr/share/omarchy/shell/plugins/background/Background.qml < Background.patch
    ```
 
-2. Link your frames and clone the stock plugin once. Do not overwrite an existing data directory or plugin.
+2. Get the images for the wallpapers you want, and link them. Do not overwrite an existing link.
 
-   ```sh
+   ```bash
    data="$HOME/.local/share/omarchy-dynamic-wallpaper"
-   mkdir -p "$data"
-   ln -sT "$PWD/frames" "$data/frames" && omarchy plugin clone omarchy.background
+   theme=$(<"$HOME/.local/state/omarchy/current/theme.name")
+   covers="$HOME/.config/omarchy/backgrounds/$theme"
+   mkdir -p "$data" "$covers"
    ```
 
-3. Update the clone. The bundled shader was built with Qt 6.12.1. Restarting the shell briefly reloads desktop components.
+   Liftoff:
 
-   ```sh
+   ```bash
+   curl -fLO https://github.com/zhudatou630/omarchy-dynamic-wallpaper/releases/download/v0.2.0/liftoff-5k.tar.zst
+   echo 'c34959811bbe0a2b56207f33c443ee74824fc54091fa9d0568415e8f8c37dbda  liftoff-5k.tar.zst' | sha256sum -c - &&
+     tar --zstd -xf liftoff-5k.tar.zst --strip-components=1 liftoff/frames liftoff/Liftoff-Dynamic.webp &&
+     ln -sT "$PWD/frames" "$data/frames" && cp -n Liftoff-Dynamic.webp "$covers/"
+   ```
+
+   City Window, from the stock Nord wallpaper:
+
+   ```bash
+   uv run --no-project --with-requirements requirements.txt python tools/city.py &&
+     ln -sT "$PWD/city" "$data/city" && cp -n city/Sunset.webp "$covers/City-Window-Dynamic.webp"
+   ```
+
+   Winding Road, from the stock Tokyo Night wallpaper:
+
+   ```bash
+   uv run --no-project --with-requirements requirements.txt python tools/road.py &&
+     ln -sT "$PWD/road" "$data/road" && cp -n road/Twilight.webp "$covers/Winding-Road-Dynamic.webp"
+   ```
+
+3. Clone the stock plugin once and patch the clone. Cloning immediately switches the running background service. Restarting the shell briefly reloads desktop components. The bundled shaders were built with Qt 6.12.1.
+
+   ```bash
    plugin="$HOME/.config/omarchy/plugins/$USER.background"
-   cp qml/{Daylight,City}.qml qml/{light,city}.frag.qsb "$plugin/" &&
+   omarchy plugin clone omarchy.background &&
+     cp qml/{Daylight,City,Road}.qml qml/{light,city}.frag.qsb "$plugin/" &&
      patch --fuzz=0 "$plugin/Background.qml" < Background.patch &&
      omarchy plugin validate "$plugin" && omarchy restart shell
    ```
 
-4. Add the cover to your current theme, then select **Liftoff Dynamic** in the wallpaper picker. The cover is also the fallback if a frame fails to load.
-
-   ```bash
-   theme=$(<"$HOME/.local/state/omarchy/current/theme.name")
-   covers="$HOME/.config/omarchy/backgrounds/$theme"
-   mkdir -p "$covers" && cp -n Liftoff-Dynamic.webp "$covers/"
-   ```
+4. Pick **Liftoff Dynamic**, **City Window Dynamic** or **Winding Road Dynamic** in the wallpaper picker. The file names of these covers select the wallpaper, so do not rename them. The cover is also the fallback if an image fails to load.
 
 **Rollback:** select a normal wallpaper, then run `omarchy plugin disable "$USER.background"` to restore the stock service. Clones do not automatically inherit upstream changes. Recheck the patch after Omarchy upgrades; do not apply it twice to the same file.
 
-## City Window
+## Add the new wallpapers to a Liftoff install
 
-A second wallpaper, recoloured from Nord's City View. A girl reads by a south-facing window while the sun crosses it: its glow moves along the horizon, and the shadows of the window, the girl and her cat turn across the floor. Lamps and a reading light take over at night. The shadows are computed live, every 30 seconds, from one sun position. Sunrise (06:24) and sunset (17:45) are fixed.
-
-The images are built locally from the stock wallpaper (about 6 MiB). It needs the files and patch from this revision, installed as in step 3; an older clone of the plugin must be patched again from the stock `Background.qml`. Then, in the clone of this repository:
+In your existing clone, run `git switch main && git pull`. Follow step 2 for City Window or Winding Road, then replace step 3 with this. It starts again from the stock `Background.qml`, so any other edits to your plugin clone are lost.
 
 ```bash
-uv run --no-project --with-requirements requirements.txt python tools/city.py
-ln -sT "$PWD/city" "$HOME/.local/share/omarchy-dynamic-wallpaper/city"
+plugin="$HOME/.config/omarchy/plugins/$USER.background"
+cp /usr/share/omarchy/shell/plugins/background/Background.qml "$plugin/" &&
+  cp qml/{Daylight,City,Road}.qml qml/{light,city}.frag.qsb "$plugin/" &&
+  patch --fuzz=0 "$plugin/Background.qml" < Background.patch &&
+  omarchy plugin validate "$plugin" && omarchy restart shell
 ```
 
-Add a cover named `City-Window-Dynamic.webp` to your theme's backgrounds, as in step 4; any still will do, since it is only the thumbnail and the fallback.
+If your Liftoff images are still from v0.1.0, run `bash tools/update.sh` too. It verifies the download, swaps all eight frames together, keeps the old ones under `archive/`, and prints the command to undo it. Switch away from Liftoff and back to reload.
 
-## Frames
+## The new wallpapers
 
-For a custom Liftoff set, use aligned 16:9 images and keep the following filenames in `frames/`.
+**City Window** is recoloured from Nord's City View. The window faces south: the sun rises on the left, passes above the frame and sets on the right. One sun position drives the glow on the horizon and the shadows of the window, the girl and her cat, computed live by a dedicated shader. Sunrise (06:24) and sunset (17:45) are fixed.
+
+**Winding Road** is recoloured from Tokyo Night's wallpaper of that name. The view faces west, so sunset is the untouched original. It uses the same blend as Liftoff, with no shader of its own.
+
+## Liftoff frames
+
+For a custom set, use aligned 16:9 images and keep the following filenames in `frames/`.
 
 | Local time | Image |
 | --- | --- |
@@ -100,17 +112,17 @@ For a custom Liftoff set, use aligned 16:9 images and keep the following filenam
 ## Development
 
 ```sh
-# Clock tests: no display, GPU or artwork required
+# Clock and sun tests: no display, GPU or artwork required
 QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software /usr/lib/qt6/bin/qmltestrunner -input qml/tst_daylight.qml
-
 QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software /usr/lib/qt6/bin/qmltestrunner -input qml/tst_city.qml
+QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software /usr/lib/qt6/bin/qmltestrunner -input qml/tst_road.qml
 
 # Rebuild after editing a shader (Qt Shader Tools)
 /usr/lib/qt6/bin/qsb --glsl '100 es,120,150' -o qml/light.frag.qsb qml/light.frag
 /usr/lib/qt6/bin/qsb --glsl '100 es,120,150' -o qml/city.frag.qsb qml/city.frag
 ```
 
-The optional Python tools are specific to the original 5K Liftoff workflow. `tools/rebuild.py` needs both original 5120 × 2880 WebP files in `frames/` and a matching reference in `sources/<scene>.png`. It overwrites the corresponding rebuilt frame. `tools/daylight.py` renders a still, or a 30-second FFmpeg preview when no time is supplied. The preview uses the same logarithmic blend as the shader, with the video frames resized before blending.
+The other Python tools are specific to the original 5K Liftoff workflow. `tools/rebuild.py` needs both original 5120 × 2880 WebP files in `frames/` and a matching reference in `sources/<scene>.png`. It overwrites the corresponding rebuilt frame. `tools/daylight.py` renders a still, or a 30-second FFmpeg preview when no time is supplied. The preview uses the same logarithmic blend as the shader, with the video frames resized before blending.
 
 ```sh
 uv run --no-project --with-requirements requirements.txt python tools/rebuild.py Morning

@@ -4,40 +4,41 @@
  import qs.Ui
 +import "." as Local
  
-@@ -22,2 +23,5 @@
+@@ -22,2 +23,6 @@
    property string displayedBackground: ""
 +  readonly property bool cityCover: displayedBackground.endsWith("/City-Window-Dynamic.webp")
++  readonly property bool roadCover: displayedBackground.endsWith("/Winding-Road-Dynamic.webp")
 +  readonly property bool dynamicCover: displayedBackground.startsWith(home + "/.config/omarchy/backgrounds/")
-+    && (cityCover || displayedBackground.endsWith("/Liftoff-Dynamic.webp"))
++    && (cityCover || roadCover || displayedBackground.endsWith("/Liftoff-Dynamic.webp"))
    property string incomingBackground: ""
-@@ -81,3 +85,3 @@
+@@ -81,3 +86,3 @@
      if (!screen || !path || !signature || suspended || isVideo(path)) return null
 -    if (displayedBackground !== path) return null
 +    if (dynamicCover || displayedBackground !== path) return null
      var meta = nativeSizes[path]
-@@ -102,3 +106,3 @@
+@@ -102,3 +107,3 @@
      if (!screen || !path || suspended || isVideo(path)) return false
 -    if (displayedBackground !== "" && displayedBackground !== path) return false
 +    if (dynamicCover || (displayedBackground !== "" && displayedBackground !== path)) return false
      var panel = panelForScreen(screen)
-@@ -481,3 +485,5 @@
+@@ -481,3 +486,5 @@
        property int readyFrames: 0
 -      readonly property bool backgroundReady: base.ready && readyFrames >= 2
 +      readonly property bool frameReady: dynamic.item?.ready || base.ready
 +      onFrameReadyChanged: readyFrames = 0
 +      readonly property bool backgroundReady: frameReady && readyFrames >= 2
        readonly property bool backgroundFailed: base.failed
-@@ -485,3 +491,3 @@
+@@ -485,3 +492,3 @@
        FrameAnimation {
 -        running: base.ready && panel.readyFrames < 2
 +        running: panel.frameReady && panel.readyFrames < 2
          onTriggered: panel.readyFrames += 1
-@@ -528,3 +534,3 @@
+@@ -528,3 +535,3 @@
          anchors.fill: parent
 -        path: root.displayedBackground
 +        path: dynamic.active && dynamic.status !== Loader.Error && !dynamic.item?.failed ? "" : root.displayedBackground
          version: root.reloadVersion
-@@ -534,3 +540,23 @@
+@@ -534,3 +541,30 @@
          onFailedChanged: if (failed) root.recoverBackground(path)
 -        onReadyChanged: panel.readyFrames = 0
 +      }
@@ -46,11 +47,18 @@
 +        id: dynamic
 +        anchors.fill: parent
 +        active: root.dynamicCover && panel.sized && !root.suspended
-+        sourceComponent: root.cityCover ? city : liftoff
++        sourceComponent: root.cityCover ? city : root.roadCover ? road : liftoff
 +        Component {
 +          id: liftoff
 +          Local.Daylight {
 +            folder: root.imageUrl(root.home + "/.local/share/omarchy-dynamic-wallpaper/frames/")
++            pixels: Qt.size(panel.decodeWidth, panel.decodeHeight)
++          }
++        }
++        Component {
++          id: road
++          Local.Road {
++            folder: root.imageUrl(root.home + "/.local/share/omarchy-dynamic-wallpaper/road/")
 +            pixels: Qt.size(panel.decodeWidth, panel.decodeHeight)
 +          }
 +        }
@@ -62,7 +70,7 @@
 +          }
 +        }
        }
-@@ -540,3 +566,3 @@
+@@ -540,3 +574,3 @@
          anchors.fill: parent
 -        readonly property size decode: panel.decodeSize(root.oldBackground)
 +        readonly property size decode: root.dynamicCover ? Qt.size(0, 0) : panel.decodeSize(root.oldBackground)
