@@ -6,10 +6,10 @@
  
 @@ -22,2 +23,6 @@
    property string displayedBackground: ""
-+  readonly property bool cityCover: displayedBackground.endsWith("/City-Window-Dynamic.webp")
-+  readonly property bool roadCover: displayedBackground.endsWith("/Winding-Road-Dynamic.webp")
++  readonly property bool cityCover: displayedBackground.endsWith("City-Window-Dynamic.webp")
++  readonly property bool roadCover: displayedBackground.endsWith("Winding-Road-Dynamic.webp")
 +  readonly property bool dynamicCover: displayedBackground.startsWith(home + "/.config/omarchy/backgrounds/")
-+    && (cityCover || roadCover || displayedBackground.endsWith("/Liftoff-Dynamic.webp"))
++    && (cityCover || roadCover || displayedBackground.endsWith("Liftoff-Dynamic.webp"))
    property string incomingBackground: ""
 @@ -81,3 +86,3 @@
      if (!screen || !path || !signature || suspended || isVideo(path)) return null

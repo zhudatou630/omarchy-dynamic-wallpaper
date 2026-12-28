@@ -8,9 +8,10 @@ Three wallpapers for Omarchy that follow your local clock from dawn to midnight.
 | **City Window** | Sunlight and shadows turn across the room; the city lights up at night | 4K, 6 MiB, built locally |
 | **Winding Road** | Misty dawn, green noon, magenta sunset, light trails after dark | 5K, 60 MiB, built locally |
 
-![Liftoff at eight times of day, from dawn to midnight](https://github.com/zhudatou630/omarchy-dynamic-wallpaper/releases/download/v0.2.0/liftoff.jpg)
-
-[Liftoff 30-second preview](https://github.com/zhudatou630/omarchy-dynamic-wallpaper/releases/download/v0.2.0/liftoff-preview.mp4) · [Liftoff release notes](https://github.com/zhudatou630/omarchy-dynamic-wallpaper/releases/tag/v0.2.0)
+| Liftoff | City Window | Winding Road |
+| --- | --- | --- |
+| [![Liftoff at eight times of day](https://github.com/zhudatou630/omarchy-dynamic-wallpaper/releases/download/v0.2.0/liftoff.jpg)](https://github.com/zhudatou630/omarchy-dynamic-wallpaper/releases/download/v0.2.0/liftoff.jpg) | [![City Window at eight times of day](https://github.com/zhudatou630/omarchy-dynamic-wallpaper/releases/download/v0.3.0/city-window.jpg)](https://github.com/zhudatou630/omarchy-dynamic-wallpaper/releases/download/v0.3.0/city-window.jpg) | [![Winding Road at eight times of day](https://github.com/zhudatou630/omarchy-dynamic-wallpaper/releases/download/v0.3.0/winding-road.jpg)](https://github.com/zhudatou630/omarchy-dynamic-wallpaper/releases/download/v0.3.0/winding-road.jpg) |
+| [30-second preview](https://github.com/zhudatou630/omarchy-dynamic-wallpaper/releases/download/v0.2.0/liftoff-preview.mp4) | [24-second preview](https://github.com/zhudatou630/omarchy-dynamic-wallpaper/releases/download/v0.3.0/city-window-preview.mp4) | [24-second preview](https://github.com/zhudatou630/omarchy-dynamic-wallpaper/releases/download/v0.3.0/winding-road-preview.mp4) |
 
 This unofficial extension uses Qt Quick to blend two images on the GPU, and updates the blend every 30 seconds. Selecting another wallpaper unloads the component. There is no separate daemon, and Python is only needed to build images.
 
@@ -23,7 +24,7 @@ Use Bash and stop if any step fails. Keep the cloned folder in place: the plugin
 1. Get the code and check compatibility **before** cloning the plugin. Stop if the patch fails.
 
    ```bash
-   git clone https://github.com/zhudatou630/omarchy-dynamic-wallpaper.git
+   git clone --branch v0.3.0 https://github.com/zhudatou630/omarchy-dynamic-wallpaper.git
    cd omarchy-dynamic-wallpaper
    patch --dry-run --fuzz=0 -o /dev/null /usr/share/omarchy/shell/plugins/background/Background.qml < Background.patch
    ```
@@ -70,13 +71,13 @@ Use Bash and stop if any step fails. Keep the cloned folder in place: the plugin
      omarchy plugin validate "$plugin" && omarchy restart shell
    ```
 
-4. Pick **Liftoff Dynamic**, **City Window Dynamic** or **Winding Road Dynamic** in the wallpaper picker. The file names of these covers select the wallpaper, so do not rename them. The cover is also the fallback if an image fails to load.
+4. Pick **Liftoff Dynamic**, **City Window Dynamic** or **Winding Road Dynamic** in the wallpaper picker. The plugin recognises a cover by the end of its file name. You can put a prefix in front to change the order, such as `1-Liftoff-Dynamic.webp`, but keep the rest. The cover is also the fallback if an image fails to load.
 
 **Rollback:** select a normal wallpaper, then run `omarchy plugin disable "$USER.background"` to restore the stock service. Clones do not automatically inherit upstream changes. Recheck the patch after Omarchy upgrades; do not apply it twice to the same file.
 
 ## Add the new wallpapers to a Liftoff install
 
-In your existing clone, run `git switch main && git pull`. Follow step 2 for City Window or Winding Road, then replace step 3 with this. It starts again from the stock `Background.qml`, so any other edits to your plugin clone are lost.
+In your existing clone, run `git fetch --tags && git switch --detach v0.3.0`. Follow step 2 for City Window or Winding Road, then replace step 3 with this. It starts again from the stock `Background.qml`, so any other edits to your plugin clone are lost.
 
 ```bash
 plugin="$HOME/.config/omarchy/plugins/$USER.background"
